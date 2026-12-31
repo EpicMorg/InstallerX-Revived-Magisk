@@ -1,6 +1,6 @@
 {
-  "version": "5.0.0-26.05",
-  "versionCode": 13655000,
-  "zipUrl": "https://github.com/EpicMorg/InstallerX-Revived-Magisk/releases/download/5.0.0-26.05/InstallerX-Revived-5.0.0-26.05.zip",
+  "version": "5.0.0-26.05.01",
+  "versionCode": 13665000,
+  "zipUrl": "https://github.com/EpicMorg/InstallerX-Revived-Magisk/releases/download/5.0.0-26.05.01/InstallerX-Revived-5.0.0-26.05.01.zip",
   "changelog": "https://raw.githubusercontent.com/EpicMorg/InstallerX-Revived-Magisk/main/changelog-stable.md"
 }
