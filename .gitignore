@@ -1,0 +1,6 @@
+/out/
+/work/
+*.jks
+*.keystore
+*.p12
+keys/
