@@ -119,6 +119,24 @@ verify_running_package() {
 }
 
 
+# Roll back old InstallerX copies whose replacement the user confirmed with a volume key
+# during installation (preflight.sh). One attempt, only for exactly the same file.
+apply_approved_replace() {
+    local list="$MODDIR/approved_replace" pkg sum active
+    [ -f "$list" ] || return 0
+    while read -r pkg sum; do
+        active="$(pm_path_first "$pkg")"
+        case "$active" in /data/app/*) ;; *) continue ;; esac
+        if [ -z "$sum" ] || [ "$(ix_hash "$active")" != "$sum" ]; then
+            ix_log "approved replace skipped, the copy has changed: $active"
+            continue
+        fi
+        pm uninstall-system-updates "$pkg" </dev/null >/dev/null 2>&1
+        ix_log "approved replace: $pkg $active -> $(pm_path_first "$pkg")"
+    done < "$list"
+    rm -f "$list"
+}
+
 write_compat_report() {
     local out="$IX_STATE_DIR/compat_report" p ns cmd state t seen=" "
     {
@@ -182,6 +200,7 @@ fi
 # This is intentionally attempted even when core namespaces look healthy: a
 # root manager can create a new clean per-app namespace hours later, when the
 # user taps an APK. A boot-time namespace check cannot predict that event.
+apply_approved_replace
 shadow_try=0
 while [ $shadow_try -lt 5 ]; do
     ACTIVE="$(pm_path_first "$PKG")"

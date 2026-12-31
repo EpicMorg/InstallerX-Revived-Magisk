@@ -111,8 +111,11 @@ check_support() {
     android_ver=$(getprop ro.build.version.release)
     sdk=$(getprop ro.build.version.sdk)
     ui_print "- $(t checking_support)... (Android $android_ver / API $sdk)"
-    if [ "$sdk" -lt 26 ]; then
-        abort "- Android 8 (API 26) or higher is required"
+    # Written by scripts/pack.sh from the minSdkVersion of the bundled APK.
+    min_sdk="$(cat "$MODPATH/payload_min_sdk" 2>/dev/null)"
+    [ -n "$min_sdk" ] || min_sdk=26
+    if [ "$sdk" -lt "$min_sdk" ]; then
+        abort "- This InstallerX build requires Android API $min_sdk or higher (device: API $sdk)"
     fi
     if [ "$sdk" -eq 37 ]; then
         ui_print "- Android 17 / API 37 payload: compatible"
@@ -891,7 +894,7 @@ save_state() {
     echo "$ROOT_MGR" > "$MODPATH/root_manager"
     get_package_uid "$pkg" > "$MODPATH/target_uid" 2>/dev/null || true
 
-    cp -f "$MODPATH/files/${variant}.apk" "$MODPATH/apk/installer.apk" || abort "- Could not stage InstallerX payload"
+    cp -f "$MODPATH/files/${variant}.bin" "$MODPATH/apk/installer.apk" || abort "- Could not stage InstallerX payload"
 
     set_perm "$MODPATH/apk/installer.apk" 0 0 0644
     set_perm "$MODPATH/target_pkg" 0 0 0644
@@ -1013,7 +1016,7 @@ setup_bind_engine() {
 
     mkdir -p "$target_dir"
     rm -f "$target_dir"/*.apk >/dev/null 2>&1
-    cp -f "$MODPATH/files/${variant}.apk" "$alias_apk" >/dev/null 2>&1
+    cp -f "$MODPATH/files/${variant}.bin" "$alias_apk" >/dev/null 2>&1
     set_perm_recursive "$target_dir" 0 0 0755 0644
 }
 
@@ -1111,7 +1114,7 @@ setup_fix_engine() {
     alias_apk="$alias_dir/$target_name"
     mkdir -p "$alias_dir"
     rm -f "$alias_dir"/*.apk >/dev/null 2>&1
-    cp -f "$MODPATH/files/${variant}.apk" "$alias_apk" >/dev/null 2>&1 \
+    cp -f "$MODPATH/files/${variant}.bin" "$alias_apk" >/dev/null 2>&1 \
         || abort "- Error: failed to stage InstallerX payload"
     set_perm_recursive "$alias_dir" 0 0 0755 0644
 
@@ -1130,6 +1133,7 @@ scan_module_conflicts() {
             [ -d "$mod" ] || continue
             [ "$mod" = "$MODPATH" ] && continue
             [ -f "$mod/disable" ] && continue
+            pf_is_removed "$mod" && continue
 
             if [ -f "$mod/module.prop" ] && grep -q '^id=InstallerX_Revived$' "$mod/module.prop" 2>/dev/null; then
                 continue
@@ -1206,10 +1210,10 @@ add_installer() {
         abort "- PackageManager lost the active APK path for $pkg; keeping ROM installer intact"
     fi
 
-    payload="$MODPATH/files/${variant}.apk"
-    [ -s "$payload" ] || abort "- Payload missing: ${variant}.apk"
+    payload="$MODPATH/files/${variant}.bin"
+    [ -s "$payload" ] || abort "- Payload missing: ${variant}.bin"
     if command -v unzip >/dev/null 2>&1; then
-        unzip -t "$payload" >/dev/null 2>&1 || abort "- Payload is corrupted: ${variant}.apk"
+        unzip -t "$payload" >/dev/null 2>&1 || abort "- Payload is corrupted: ${variant}.bin"
     fi
 
     partition=""
@@ -1292,6 +1296,10 @@ add_installer() {
             /data/app/*)
                 if ix_file_matches "$MODPATH/apk/installer.apk" "$active_path"; then
                     INITIAL_MODE=existing
+                elif printf '%s' "$PF_REPLACE" | grep -q "^$pkg "; then
+                    # The user confirmed the replacement: service.sh rolls the copy
+                    # back after boot, and the bind must already be active by then.
+                    INITIAL_MODE=direct
                 elif [ "$(cat /data/adb/installerx_revived/runtime_shadow_owned 2>/dev/null)" = "$pkg" ]; then
                     old_hash="$(cat /data/adb/installerx_revived/managed_previous_sha256 2>/dev/null)"
                     active_hash="$(ix_hash "$active_path")"
@@ -1335,7 +1343,7 @@ cleanup_installer_caches() {
 
 clean_files() {
     rm -rf "$MODPATH/addon" "$MODPATH/files" "$MODPATH/coloros" 2>/dev/null
-    rm -f "$MODPATH/install.sh" 2>/dev/null
+    rm -f "$MODPATH/install.sh" "$MODPATH/preflight.sh" 2>/dev/null
     [ "$ROM_FAMILY" = coloros ] || cleanup_installer_caches
 }
 
@@ -1374,6 +1382,10 @@ run_install() {
     rm -f /data/adb/installerx_revived/ksu_umount_candidates \
           /data/adb/installerx_revived/namespace_compat_status >/dev/null 2>&1
     check_support
+    . "$MODPATH/preflight.sh" || abort "- Missing preflight checks"
+    pf_find_modules
+    pf_find_copies
+    pf_ask
     detect_root_manager
     if [ "$ROOT_MGR" != "Magisk" ]; then
         detect_meta_module
@@ -1387,6 +1399,8 @@ run_install() {
     detect_rom_family
     [ "$ROM_FAMILY" = coloros ] || clear_stale_installerx_markers
     if [ "$ROM_FAMILY" = coloros ]; then
+        # ColorOS target checks require the conflicting mounts to be gone.
+        [ -z "$PF_REMOVE" ] || pf_second_pass
         local previous_moddir conflict
         previous_moddir="${MODDIR-}"
         MODDIR="$MODPATH/coloros"
@@ -1397,6 +1411,7 @@ run_install() {
         [ -z "$conflict" ] || abort "- Conflict detected: ${conflict##*/}. Disable/remove the other installer module and reboot first."
     fi
     add_installer
+    pf_check_target
     if [ "$ROM_FAMILY" = coloros ]; then
         clear_stale_installerx_markers
         rm -f /data/adb/installerx_revived/boot_attempt /data/adb/installerx_revived/boot_bind_ready \
@@ -1409,6 +1424,7 @@ run_install() {
     rm -f "$MODPATH/disable" "$MODPATH/remove" >/dev/null 2>&1
     clean_files
     capture_install_snapshot
+    pf_finish
 }
 
 run_install

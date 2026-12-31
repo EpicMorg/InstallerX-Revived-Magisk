@@ -14,6 +14,23 @@ enabled() { [ ! -f "$MODDIR/disable" ] && [ ! -f "$MODDIR/remove" ]; }
 pm_path_first() {
     pm path "$1" 2>/dev/null | sed -n 's/^package://p' | head -n 1
 }
+# Roll back old InstallerX copies whose replacement the user confirmed with a volume key
+# during installation (preflight.sh). One attempt, only for exactly the same file.
+apply_approved_replace() {
+    local list="$MODDIR/approved_replace" pkg sum active
+    [ -f "$list" ] || return 0
+    while read -r pkg sum; do
+        active="$(pm_path_first "$pkg")"
+        case "$active" in /data/app/*) ;; *) continue ;; esac
+        if [ -z "$sum" ] || [ "$(ix_hash "$active")" != "$sum" ]; then
+            ix_log "approved replace skipped, the copy has changed: $active"
+            continue
+        fi
+        pm uninstall-system-updates "$pkg" </dev/null >/dev/null 2>&1
+        ix_log "approved replace: $pkg $active -> $(pm_path_first "$pkg")"
+    done < "$list"
+    rm -f "$list"
+}
 stable_android() {
     local i=0 stable=0 current last=""
     while [ "$i" -lt 240 ]; do
@@ -85,6 +102,7 @@ enabled || exit 0
 NEXT=stock
 RETRY_ARMED=0
 RESULT="stock fallback; no changes"
+apply_approved_replace
 ACTIVE="$(pm_path_first "$PKG")"
 RESOLVER="$(resolver_for_apk)"
 conflict="$(ix_find_conflict boot "$MODDIR")"
