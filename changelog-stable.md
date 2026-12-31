@@ -1,142 +1,229 @@
-## InstallerX Revived 2.3.2 (module 5.0.0)
+## InstallerX Revived 26.05 (module 5.0.0)
 
 - Channel: **stable**, minimum Android API: 26
-- Source: [wxxsfxyzm/InstallerX-Revived@2096971](https://github.com/wxxsfxyzm/InstallerX-Revived/tree/2096971ca0774671d41b6a604daf0a28b74f3e3d), built with a changed application ID and versionCode
+- Source: [wxxsfxyzm/InstallerX-Revived@07e15b0](https://github.com/wxxsfxyzm/InstallerX-Revived/tree/07e15b08b9a66cc045ed6e651e1e53f8817a69fe), built with a changed application ID and versionCode
+- The miuix UI snapshot used upstream is no longer available, so this build uses miuix 0.9.1; small visual differences are possible
 - Module: EpicMorg, based on the work of kilo3528, anonim52521 and BigBoss
 
 ---
 
-## ✨ 更新亮点 / Highlights
+[English](#english) | [中文](#chinese)
 
-- 🔐 **生物识别安全锁**：支持分别为安装和卸载开启验证  
-- ⚡ **性能与 UI 重构**：重写 MD3 界面，优化动画与反射效率，增加模糊
-- 🧩 **模块安装体验优化**：支持安装后跳转 LSPosed，增强命令行交互  
-- 🛠️ **兼容性提升**：支持 Android 8/9 会话安装确认，优化 APKS/APKM 识别  
+<a id="english"></a>
 
----
+<!-- English changelog begin -->
 
-## 📦 更新内容 / What's Changed
+## Highlights
 
-<details open>
-<summary>🇨🇳 中文</summary>
-
-### 🚀 新增功能
-
-* **新增**：支持分别为安装和卸载设置生物识别认证确认 `@AlexLiuDev233` `@Ephemera42`
-* **新增**：支持为 Android 8/9 确认会话安装 `@Ephemera42`
-* **新增**：从“自动删除 APK”中拆分出“自动删除 ZIP”的独立开关 `@AlexLiuDev233`
-* **新增**：安装 LSPosed 模块后支持选择直接打开 LSPosed `@AlexLiuDev233`
-* **新增**：实时通知支持显示实时更新的进度
-* **新增**：测试版本（Debug）增加日志记录和导出能力
-* **新增**：支持开关界面模糊效果 `@wxxsfxyzm` `@leset0ng` `@Ephemera42`
-* **新增**：完善通知通道的描述文本
-
-### ⚡ 优化与改进
-
-* **UI 重构**：重写部分 Material 3 控件和界面，显著提升性能与动画表现
-* **优化**：APK 架构（ABI）分析逻辑
-* **优化**：APKS 分析逻辑，支持识别更多类型的 APKS 文件
-* **优化**：APKM 分析逻辑，细化对 `info.json` 的判断
-* **优化**：关于页面和开源许可页面 `@AlexLiuDev233`
-* **优化**：底层反射性能与错误处理机制
-* **优化**：ZIP 解析过程中的错误将原样抛出，便于排查
-* **优化**：“保留数据卸载”应用时的解析与显示逻辑
-* **优化**：系统应用安装模式的工作表现，现在支持任意包名
-* **优化**：忽略电池优化的文本表述及小米设备上的设置检测
-* **优化**：Material 3 和 Miuix 安装对话框的提示文本
-* **优化**：自动锁定生效条件
-
-### ⚙️ 变更
-
-* **变更**：移除实验室中的 `BinderWrapper` 选项（现已默认启用）
-* **变更**：出于安全性考虑，模块安装时禁用静默安装
-* **变更**：依赖更新 (AGP 9.0.0, Gradle 9.3.1, Java 25)
-* **变更**：在线版仅在当前包名为官方包名时检测更新
-* **变更**：“授予所有请求权限”仅对全新安装生效，避免覆盖用户手动设定的权限
-
-### 🛠 修复
-
-* 修复 卸载完成后对话框未能立刻关闭的问题
-* 修复 刷入模块并重启后缓存无法清除的问题
-* 修复 部分 Miuix 界面无法弹出下拉菜单或对话框的问题
-* 修复 无法解析 Chrome 分享的直链的问题
-* 修复 安装 LSPosed IT 包内 APK 时无应用信息的问题
-* 修复 刷写模块时的 Shell 命令传递异常
-* 修复 刷写模块时的命令行输出不滚动的问题 `@Prslc`
-* 修复 小米“超级岛”不显示应用 LOGO 的问题
-* 修复 对话框菜单中 Shizuku 和系统应用模式下不显示“降级安装”选项的问题
-* 修复 Material 3 对话框缺失“无效分包”提示的问题
-* 修复 CI 在环境变量为空时无法使用默认 Debug 签名打包的问题 `@Tools-cx-app` 
-* 修复 Android 11 以下设备动态取色不正常的问题 `@budingxiaocai`
-* 修复 构建依赖配置 `@budingxiaocai`
-
-### 📚 文档与翻译
-
-* 文档：日语 README `@noimzip`
-* 文档：德语 README `@tabletinsta6-glitch`
-* 翻译：感谢所有提交翻译的贡献者（翻译人员名单不再逐一列出）
-
-</details>
+* Major UI and interaction upgrade: Miuix / Material 3 Expressive redesign, floating bottom bar, dynamic backgrounds, refined motion, and broader responsive layout improvements
+* Stronger installer strategy: configurable installer modes, unified authorization handling, and per-profile signature policy controls
+* Better notifications and system integration: Xiaomi Super Island support, Control Center tile, improved progress feedback, and more reliable notification behavior
+* More complete installation experience: long-press install actions, APK select-all, duplicate package detection, richer install details, and better split / XAPK / ZIP handling
+* Extensive stability fixes and internal refactoring across installation sessions, parsing flows, navigation animations, module handling, update behavior, settings, and dependency injection
 
 ---
 
-<details>
-<summary>🇺🇸 English</summary>
+## What's Changed
 
-### 🚀 New Features
+### New Features
 
-* **Added**: Separate biometric authentication toggles for Install and Uninstall actions `@AlexLiuDev233` `@Ephemera42`
-* **Added**: Session installation confirmation support for Android 8/9 `@Ephemera42`
-* **Added**: Independent toggle for "Auto-delete ZIP files" (separated from APK deletion) `@AlexLiuDev233`
-* **Added**: Option to open LSPosed directly after installing an LSPosed module `@AlexLiuDev233`
-* **Added**: Real-time progress updates in live notifications
-* **Added**: Log recording and export capability for Debug builds
-* **Added**: Toggleable blur effect `@wxxsfxyzm` `@leset0ng` `@Ephemera42`
-* **Added**: Descriptive text for notification channels
+* Added: Stable version naming now uses the date-based `26.05` format
+* Added: Configurable installer modes with a redesigned mode selection flow
+* Added: Per-profile policy toggles for signature mismatch and unknown signatures `@4h9fbZ`
+* Added: Experimental "Install without user action" option for Android 12+
+* Added: Background installation action from the preparation screen, including long-press background install behavior
+* Added: Silent update and background update flow improvements
+* Added: Android 14+ ownership update handling during session installation
+* Added: Control Center tile for quick access to InstallerX `@7fMeteor`
+* Added: Xiaomi Super Island notification support with a configurable blocking interval
+* Added: Direct HTTP / HTTPS link handling in the installer flow
+* Added: Long-press actions for installation and copying app details, with haptic feedback
+* Added: Experimental display of file path and install initiator
+* Added: "Select All APKs" option in installer configuration `@Prslc`
+* Added: Package identity checks to detect identical APKs
+* Added: Notification when installation analysis fails `@HChenX`
+* Added: KernelSU soft reboot support
+* Added: Xposed detection and quick access to LSPosed settings
+* Added: Module icon support and `webuiIcon` handling
+* Added: Configurable Toast display modes
+* Added: Ghproxy support for update checks and centralized update state handling `@hamjin`
 
-### ⚡ Improvements
+### Improvements
 
-* **UI Overhaul**: Rewrote various Material 3 components and screens for better performance and animations
-* **Optimization**: Enhanced APK architecture (ABI) analysis
-* **Optimization**: Improved APKS analysis to support more file variations
-* **Optimization**: Refined APKM analysis with better `info.json` handling
-* **Optimization**: About page and Open Source Licenses page `@AlexLiuDev233`
-* **Optimization**: Boosted reflection performance and error handling
-* **Optimization**: ZIP parsing errors are now thrown as-is for better debugging
-* **Optimization**: Parsing and display of "Keep Data" uninstall apps
-* **Optimization**: System app installation mode now supports any package name
-* **Optimization**: Battery optimization ignore text and detection on Xiaomi devices
-* **Optimization**: Installation hint text in Material 3 and Miuix dialogs
-* **Optimization**: Auto-lock trigger conditions
+* UI Overhaul: Major redesign across Miuix and Material 3 Expressive interfaces
+* Improved: Floating bottom bar support with refined colors, item content behavior, and Material 3 support
+* Improved: Animated fluid backgrounds for status cards
+* Improved: Background effects, blur rendering, and OS3-inspired background variants
+* Improved: Edge-to-edge layouts, landscape layouts, and responsiveness across device sizes
+* Improved: Dynamic color support for Miuix installer sheets
+* Improved: Direct bitmap color extraction during installer flows
+* Improved: Installation progress UX and notification builder strategy
+* Improved: Notification style selection, update frequency, and notification reliability
+* Improved: Mi Super Island icon and notification behavior
+* Improved: Configuration resolution, install flag initialization, installer mode state management, and configuration scope display
+* Improved: Module installation log container layout
+* Improved: App icon cache clearing, seed color calculation, and icon management
+* Improved: APK / XAPK / ZIP / split-selection flows
+* Improved: Refined error types, actionable suggestions, and localized descriptions for installation and uninstallation
+* Improved: Offline build flavor now removes the `INTERNET` permission
+* Improved: Automated background cache sweeping
+* Improved: Internal state management, dependency injection, settings interactions, and service lifecycle handling
+* Improved: Predictive back animation behavior and notification settings `@AlexLiuDev233`
+* Improved: Snackbar dismissal by swipe `@AlexLiuDev233`
 
-### ⚙️ Changes
+### Changes
 
-* **Changed**: Removed `BinderWrapper` option from Labs (Now enabled by default)
-* **Changed**: Disabled silent installation for module flashing due to security concerns
-* **Changed**: Dependency updates (AGP 9.0.0, Gradle 9.3.1, Java 25)
-* **Changed**: Online build now only checks for updates if the package name matches the official one
-* **Changed**: "Grant all requested permissions" now only applies to fresh installs to avoid overwriting user preferences
+* Changed: Version naming moved from the old `v2.x.x` format to date-based `26.05`
+* Changed: Installer mode, working mode, managed installer package, and authorization-related logic were further unified
+* Changed: Installation and uninstallation exception handling was standardized with clearer enum-based models `@AlexLiuDev233`
+* Changed: Theme and color systems migrated to newer Color Spec / Material Kolor based handling
+* Changed: Navigation was refactored around Navigation3 back stack management
+* Changed: Recyclers and several service dependencies were migrated into Koin wiring
+* Changed: Build tooling and dependencies were updated, including Gradle, AGP, Kotlin, Room, Miuix, and Material 3
+* Changed: Documentation website and deployment workflow were removed from the repository
 
-### 🛠 Fixes
+### Fixes
 
-* Fixed dialog not closing immediately after uninstall completes
-* Fixed cache not clearing after flashing a module and restarting
-* Fixed dropdown menus or dialogs failing to appear in some Miuix interfaces
-* Fixed parsing issue with direct links shared from Chrome
-* Fixed missing app info when installing APKs from inside an LSPosed IT package
-* Fixed shell command propagation during module flashing
-* Fixed command output not scrolling during module flashing `@Prslc`
-* Fixed app logo missing in Xiaomi Dynamic Island
-* Fixed "Downgrade" option missing in Shizuku/System App mode dialog menus
-* Fixed missing "Invalid Split" hint in Material 3 dialogs
-* Fixed CI failing to use default debug signing when environment variables are empty `@Tools-cx-app` 
-* Fixed dynamic color extraction issues on Android 11 and below `@budingxiaocai`
-* Fixed build dependencies `@budingxiaocai`
+* Fixed navigation back animations freezing or being interrupted in certain scenarios `@Prslc` `@AlexLiuDev233`
+* Fixed back press behavior in the main pager so it returns to the home page when appropriate `@Prslc`
+* Fixed window insets being consumed multiple times `@youfeng11`
+* Fixed APatch detection flag handling and settings padding issues
+* Fixed GitHub update channel reset behavior when no custom URL is configured `@hamjin`
+* Fixed multi-APK selection behavior in installer dialogs
+* Fixed robustness issues in Xiaomi-specific notifications and network cleanup
+* Fixed module icon color extraction and `webuiIcon` handling
+* Fixed several XAPK parsing and installation choice issues
+* Fixed primary base split selection not being prioritized correctly
+* Fixed APK parsing issues with negative resource IDs `@SoClear`
+* Fixed theme selection dialogs not being scrollable
+* Fixed potential InstallerService timeout crashes on Android 13 and below
+* Fixed premature APK pre-selection in MixedModuleZip flows `@Prslc`
+* Fixed inaccurate error text for invalid APK installation failures
+* Fixed text color and title inconsistencies on installation preparation screens and Miuix dialogs
+* Fixed authorization state issues in system app mode `@AlexLiuDev233`
+* Fixed non-module entities not being deselected correctly during module installation
+* Fixed redundant toggle behavior when selecting all APKs
+* Fixed several issues around notification style detection, update dispatchers, and post-install task parameter passing
+* Fixed blur being enabled unexpectedly by default on Android 11 and below `@Ephemera42`
+* Fixed default dynamic color behavior on Android 11 and below `@budingxiaocai`
+* Fixed API-specific theme setting visibility and removed obsolete blur warning behavior `@Ephemera42`
+* Fixed mixed module and APK entities not entering batch mode correctly
 
-### 📚 Docs & Translations
+### Docs & Translations
 
-* Docs: Japanese README `@noimzip`
-* Docs: German README `@tabletinsta6-glitch`
-* Translations: Thanks to all translation contributors!
+* Docs: Updated contribution guidelines, supported-version notes, README content, and project status notes
+* Docs: Added `AGENTS.md` collaboration guide
+* Translations: Thanks to all Hosted Weblate contributors for continued multilingual text improvements and refinements
 
-</details>
+<!-- English changelog end -->
+
+---
+
+<a id="chinese"></a>
+
+<!-- 中文更新日志开始 -->
+
+## 亮点
+
+* 界面与交互大幅升级：Miuix / Material 3 Expressive 体系重构，新增浮动底栏、动态背景、更细致的动效与更完整的响应式布局适配
+* 安装策略进一步增强：新增可配置安装模式、统一授权逻辑，并支持 Profile 级签名策略控制
+* 通知与系统集成增强：支持小米超级岛、控制中心磁贴，并优化安装进度反馈与通知稳定性
+* 安装体验全面补强：支持长按安装、APK 全选、重复包识别、更丰富的安装详情展示，以及更完善的分包 / XAPK / ZIP 处理
+* 大量稳定性修复与底层重构：安装会话、解析链路、导航动画、模块支持、更新流程、设置交互与依赖注入均获得改进
+
+---
+
+## 更新内容
+
+### 新增功能
+
+* 新增：稳定版版本号格式调整为日期式 `26.05`
+* 新增：支持可配置的安装模式，并重构安装模式选择逻辑
+* 新增：支持在 Profile 中分别配置“签名不一致”和“未知签名”策略 `@4h9fbZ`
+* 新增：Android 12+ 实验性“无需用户操作安装”选项
+* 新增：安装准备界面支持后台安装操作，并补充长按后台安装行为
+* 新增：静默更新与后台更新相关流程优化
+* 新增：会话安装支持 Android 14+ 安装所有权更新相关处理
+* 新增：控制中心磁贴，便于快速进入 InstallerX `@7fMeteor`
+* 新增：小米灵动岛 / 超级岛通知支持，并提供可配置的阻塞间隔
+* 新增：安装流程支持直接处理 HTTP / HTTPS 链接
+* 新增：长按执行安装、长按复制应用详情，并支持触觉反馈
+* 新增：实验性显示安装文件路径与安装发起方
+* 新增：APK 选择界面支持“一键全选” `@Prslc`
+* 新增：支持包身份检查机制，以精准识别完全相同的 APK
+* 新增：安装分析失败时的通知提示 `@HChenX`
+* 新增：支持 KernelSU 软重启
+* 新增：Xposed 检测与快速打开 LSPosed 设置
+* 新增：模块图标支持，并补充 `webuiIcon` 相关识别能力
+* 新增：可配置 Toast 显示模式
+* 新增：更新检查支持 ghproxy，并集中管理更新状态 `@hamjin`
+
+### 优化与改进
+
+* UI 重构：大幅升级 Miuix 与 Material 3 Expressive 相关界面结构
+* 优化：新增浮动底部导航栏，并完善其配色、内容表现与 Material 3 支持
+* 优化：状态卡片加入流体动态背景效果
+* 优化：背景特效、模糊渲染与 OS3 风格背景逻辑
+* 优化：边到边布局、横屏布局与不同尺寸设备上的界面适配
+* 优化：Miuix 安装页动态取色表现
+* 优化：安装流程直接基于 Bitmap 进行配色提取
+* 优化：安装进度展示与通知构建策略
+* 优化：通知样式判断、通知更新频率与通知展示稳定性
+* 优化：小米超级岛场景下的图标与通知体验
+* 优化：配置解析、安装 Flags 初始化、安装模式状态管理与配置作用域展示
+* 优化：模块安装日志区域布局
+* 优化：应用图标缓存清理、种子色计算与图标管理逻辑
+* 优化：APK / XAPK / ZIP / 分包选择逻辑
+* 优化：完善安装与卸载的错误类型分类、修复建议以及本地化文本
+* 优化：离线版移除 `INTERNET` 权限
+* 优化：后台缓存清理机制，减少手动维护负担
+* 优化：安装器内部状态管理、依赖注入、设置交互与服务生命周期处理
+* 优化：预测性返回动画行为与通知设置 `@AlexLiuDev233`
+* 优化：支持滑动关闭 Snackbar `@AlexLiuDev233`
+
+### 变更
+
+* 变更：版本号命名体系由旧式 `v2.x.x` 调整为日期式 `26.05`
+* 变更：安装模式、工作模式、托管安装器包与授权相关逻辑进一步统一
+* 变更：部分安装与卸载异常实现统一为更清晰的枚举和标准化错误类型 `@AlexLiuDev233`
+* 变更：主题与配色实现迁移到新的 Color Spec / Material Kolor 方案
+* 变更：导航实现重构为基于 Navigation3 的返回栈管理
+* 变更：Recycler 与部分服务依赖迁移到 Koin 注入
+* 变更：构建链路与依赖栈持续更新，包含 Gradle、AGP、Kotlin、Room、Miuix 与 Material 3 等升级
+* 变更：移除文档网站与部署工作流
+
+### 修复
+
+* 修复：导航返回动画在部分场景下卡住或被打断的问题 `@Prslc` `@AlexLiuDev233`
+* 修复：主页面返回键在合适场景下返回首页的行为 `@Prslc`
+* 修复：Window Insets 被重复消费导致的布局异常 `@youfeng11`
+* 修复：APatch 检测标记异常及设置页间距问题
+* 修复：GitHub 更新通道在未配置自定义地址时的重置逻辑 `@hamjin`
+* 修复：多 APK 场景下安装选择逻辑不够准确的问题
+* 修复：小米特定通知与网络清理流程的鲁棒性问题
+* 修复：模块图标颜色提取与 `webuiIcon` 支持问题
+* 修复：XAPK 解析与安装选择流程中的若干异常
+* 修复：分包选择时主包未被正确优先选中的问题
+* 修复：某些 APK 资源 ID 为负数时的解析异常 `@SoClear`
+* 修复：主题设置选择弹窗无法滚动的问题
+* 修复：Android 13 及以下设备上 InstallerService 可能出现的超时崩溃
+* 修复：MixedModuleZip 流程中过早预选 APK 的问题 `@Prslc`
+* 修复：无效 APK 安装失败时的错误提示不准确问题
+* 修复：安装准备页与 Miuix 弹窗中的文字颜色和标题显示不一致问题
+* 修复：系统应用模式下授权状态异常的问题 `@AlexLiuDev233`
+* 修复：模块安装选择中非模块实体未被正确取消选中的问题
+* 修复：“全选 APK” 时的重复选择切换问题
+* 修复：若干通知样式判断、更新线程调度与安装后任务参数传递问题
+* 修复：Android 11 及以下设备中，背景模糊效果默认开启异常的问题 `@Ephemera42`
+* 修复：Android 11 及以下设备动态取色默认行为问题 `@budingxiaocai`
+* 修复：特定 API 级别下主题设置的可见性异常，并移除过时的模糊提示逻辑 `@Ephemera42`
+* 修复：模块与 APK 混合实体未正确进入批量模式的问题
+
+### 文档与翻译
+
+* 文档：更新贡献指南、支持版本说明、README 内容与项目状态说明
+* 文档：新增 `AGENTS.md` 开发协作说明
+* 翻译：感谢所有参与 Hosted Weblate 翻译维护的贡献者，持续完善多语言文本
+
+<!-- 中文更新日志结束 -->
+
