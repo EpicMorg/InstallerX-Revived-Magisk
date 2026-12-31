@@ -1,0 +1,115 @@
+name: Build module
+
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  # A new module version rebuilds the newest stable and preview releases.
+  push:
+    branches: [main]
+    paths: [MODULE_VERSION]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Upstream tag to (re)build, raise MODULE_VERSION before a rebuild; blank = everything missing'
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: build-module
+  cancel-in-progress: false
+
+env:
+  UPSTREAM: wxxsfxyzm/InstallerX-Revived
+  REPO: ${{ github.repository }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      releases: ${{ steps.plan.outputs.releases }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ONLY_TAG: ${{ inputs.tag }}
+        run: |
+          releases=$(scripts/plan.sh)
+          echo "releases=$releases" >> "$GITHUB_OUTPUT"
+          jq . <<<"$releases"
+
+  # Runs third-party Gradle code: no signing key and no write access here.
+  build:
+    needs: plan
+    if: needs.plan.outputs.releases != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.plan.outputs.releases) }}
+        variant: [AndroidPackageInstaller, GooglePackageInstaller, MiuiPackageInstaller]
+    name: ${{ matrix.release.tag }} ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.UPSTREAM }}
+          ref: ${{ matrix.release.sha }}
+          path: work/upstream
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build APK
+        env:
+          # Read-only token for upstream's GitHub Packages dependencies.
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ matrix.release.tag }}
+          FLAVOR: ${{ matrix.release.flavor }}
+          VARIANT: ${{ matrix.variant }}
+        run: scripts/build-apk.sh work/upstream "$TAG" "$FLAVOR" "$VARIANT" out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk-${{ matrix.release.tag }}-${{ matrix.variant }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: [plan, build]
+    # One broken upstream version must not block the others.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.releases != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/download-artifact@v8
+        with:
+          path: work/artifacts
+      - name: Sign, pack and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASES: ${{ needs.plan.outputs.releases }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: scripts/release.sh work/artifacts out
